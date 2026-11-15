@@ -6,7 +6,8 @@ Windows が出始めのころに配られていた、キャラクター付きの
 
 ## ダウンロード
 
-- [リリースページ](https://github.com/jkj7vv2nd7-lang/muse-clock/releases) から `MUSEClock.exe` をダウンロードしてください。
+- **[MUSEClock.exe を直接ダウンロード（v0.1）](https://github.com/jkj7vv2nd7-lang/muse-clock/releases/download/v0.1/MUSEClock.exe)**
+- 他の版は[リリースページ](https://github.com/jkj7vv2nd7-lang/muse-clock/releases) からどうぞ。
 - Windows 10 / 11（64bit）用です。インストールは不要で、EXE をダブルクリックするだけで起動します（必要な部品は全部 EXE の中に入っています）。
 
 ※ 初回だけ、Windows の青い保護画面（「Windows によって PC が保護されました」）が出ることがあります。そのときは「詳細情報」→「実行」で進めてください。個人が作ったソフトのため、発行元の署名がないことで出る画面です。
