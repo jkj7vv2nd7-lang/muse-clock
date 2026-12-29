@@ -41,6 +41,32 @@ internal static class PlatformIntegration
         return false;
     }
 
+    /// <summary>自動起動の登録が、いまの実行ファイルを指しているか。</summary>
+    public static bool AutoStartMatchesCurrent()
+    {
+        try
+        {
+            if (ExecutablePath is not { Length: > 0 } exe)
+                return false;
+            if (OperatingSystem.IsWindows())
+                return WindowsIntegration.GetAutoStartCommand() == AutoStart.BuildCommand(exe);
+            if (OperatingSystem.IsMacOS())
+            {
+                string path = AutoStart.MacLaunchAgentPath(HomeDir);
+                return File.Exists(path) && File.ReadAllText(path).Contains(exe);
+            }
+            if (OperatingSystem.IsLinux())
+            {
+                string path = AutoStart.LinuxDesktopPath(ConfigHome);
+                return File.Exists(path) && File.ReadAllText(path).Contains(exe);
+            }
+        }
+        catch
+        {
+        }
+        return false;
+    }
+
     public static void SetAutoStart(bool on)
     {
         try

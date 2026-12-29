@@ -65,10 +65,9 @@ internal static class WindowsIntegration
     [DllImport("user32.dll", EntryPoint = "SetWindowLongPtr")]
     private static extern IntPtr SetWindowLongPtr(IntPtr hWnd, int nIndex, IntPtr dwNewLong);
 
-    private static int? _savedExStyle;
-
     /// <summary>
-    /// クリック透過のオン／オフ。オフのときは、オンにする前の拡張スタイルへ戻す。
+    /// クリック透過のオン／オフ。透過ビットだけを着脱し、
+    /// 最前面などの他の拡張スタイルには触れない。
     /// </summary>
     public static void SetClickThrough(IntPtr hwnd, bool on)
     {
@@ -77,17 +76,11 @@ internal static class WindowsIntegration
         try
         {
             int cur = GetWindowLongPtr(hwnd, GWL_EXSTYLE).ToInt32();
-            if (on)
-            {
-                _savedExStyle ??= cur;
-                SetWindowLongPtr(hwnd, GWL_EXSTYLE, (IntPtr)(cur | WS_EX_TRANSPARENT | WS_EX_LAYERED));
-            }
-            else
-            {
-                int restored = _savedExStyle ?? (cur & ~WS_EX_TRANSPARENT);
-                SetWindowLongPtr(hwnd, GWL_EXSTYLE, (IntPtr)restored);
-                _savedExStyle = null;
-            }
+            int next = on
+                ? cur | WS_EX_TRANSPARENT | WS_EX_LAYERED
+                : cur & ~WS_EX_TRANSPARENT;
+            if (next != cur)
+                SetWindowLongPtr(hwnd, GWL_EXSTYLE, (IntPtr)next);
         }
         catch
         {
@@ -246,6 +239,22 @@ internal static class WindowsIntegration
     }
 
     // ---------- 自動起動（レジストリ） ----------
+
+    /// <summary>レジストリに登録されている自動起動コマンド。無ければ null。</summary>
+    public static string? GetAutoStartCommand()
+    {
+        if (!IsWindows)
+            return null;
+        try
+        {
+            using var key = Registry.CurrentUser.OpenSubKey(AutoStart.RunKeyPath, writable: false);
+            return key?.GetValue(AutoStart.ValueName) as string;
+        }
+        catch
+        {
+            return null;
+        }
+    }
 
     /// <summary>自動起動がレジストリに登録されているか。</summary>
     public static bool GetAutoStart()

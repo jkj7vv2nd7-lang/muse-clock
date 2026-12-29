@@ -96,9 +96,10 @@ public static class ChimeSounds
         string? halfPath,
         Func<string, bool> exists)
     {
-        var candidate = slot.Minute == 0
-            ? hourPath ?? commonPath
-            : halfPath ?? commonPath;
-        return candidate is not null && exists(candidate) ? candidate : null;
+        var specific = slot.Minute == 0 ? hourPath : halfPath;
+        if (specific is not null && exists(specific))
+            return specific;
+        // 専用の音が消えていたら、共通の音に戻る
+        return commonPath is not null && exists(commonPath) ? commonPath : null;
     }
 }

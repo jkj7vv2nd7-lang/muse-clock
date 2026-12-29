@@ -16,7 +16,7 @@ namespace MUSEClock;
 public sealed class ClockView : Control
 {
     private static readonly FontFamily UiFont =
-        FontFamily.Parse("Yu Gothic UI, Yu Gothic, Meiryo, Noto Sans CJK JP, Noto Sans CJK, sans-serif");
+        FontFamily.Parse("Yu Gothic UI, Yu Gothic, Meiryo, Hiragino Sans, Hiragino Kaku Gothic ProN, Noto Sans CJK JP, Noto Sans CJK, sans-serif");
 
     private static readonly IBrush FaceBrush = new SolidColorBrush(Color.Parse("#FFFBF1"));
     private static readonly IBrush StandardFaceBrush = new SolidColorBrush(Color.Parse("#FDF9ED")); // 標準イラストの地の色
@@ -138,8 +138,11 @@ public sealed class ClockView : Control
                 DrawHands(ctx, center, r);
                 break;
             case DisplayMode.DigitalOnly:
-                DrawBackground(ctx, center, r);
-                DrawCharacter(ctx, center, r, digital: true);
+                using (PushRotation(ctx, center))
+                {
+                    DrawBackground(ctx, center, r);
+                    DrawCharacter(ctx, center, r, digital: true);
+                }
                 DrawDigitalOnly(ctx, center, r);
                 break;
             default: // AnalogDigital

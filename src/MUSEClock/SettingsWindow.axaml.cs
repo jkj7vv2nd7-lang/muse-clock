@@ -62,6 +62,14 @@ public partial class SettingsWindow : Window
 
     private AppSettings S => _owner.Settings;
 
+    /// <summary>メニュー側で変わった設定を、この画面の表示にも反映する。</summary>
+    public void RefreshStates()
+    {
+        if (_loading)
+            return;
+        LoadStates();
+    }
+
     /// <summary>いまの設定を各部品の表示に移す。</summary>
     private void LoadStates()
     {
@@ -303,8 +311,17 @@ public partial class SettingsWindow : Window
                 // 開けなくても何もしない
             }
         };
+        bool resetArmed = false;
         ResetAllButton.Click += (_, _) =>
         {
+            if (!resetArmed)
+            {
+                resetArmed = true;
+                ResetAllButton.Content = "本当に戻しますか？もう一度押してください";
+                return;
+            }
+            resetArmed = false;
+            ResetAllButton.Content = "初期設定に戻す";
             _owner.ResetToDefaults();
             LoadStates();
         };

@@ -32,9 +32,12 @@ internal static class Program
     [STAThread]
     public static void Main(string[] args)
     {
-        // 二重起動防止：検証用モード以外は、すでに動いていたら静かに終了する
-        bool isVerifyMode = args.Length >= 1 && args[0] is "--dumpload" or "--smoketest"
+        // 検証用モードは環境変数で明示したときだけ有効（製品版の通常起動では無効）
+        bool verifyAllowed = Environment.GetEnvironmentVariable("MUSECLOCK_VERIFY") == "1";
+        bool isVerifyMode = verifyAllowed && args.Length >= 1 && args[0] is "--dumpload" or "--smoketest"
             or "--render" or "--render-settings" or "--shot";
+        if (!verifyAllowed)
+            args = Array.Empty<string>();
         if (!isVerifyMode)
         {
             try

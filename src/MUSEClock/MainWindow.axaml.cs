@@ -26,6 +26,7 @@ public partial class MainWindow : Window
     private readonly ChimeScheduler _chime = new(DateTime.Now);
     private DateTime? _animStart;
     private Bitmap? _customBackground;
+    private string? _customBackgroundKey;
     private bool _ready;
 
     private IntPtr _hwnd;
@@ -64,6 +65,7 @@ public partial class MainWindow : Window
 
         _settings = _store.Load();
 
+        WindowStartupLocation = WindowStartupLocation.CenterScreen;
         WindowDecorations = WindowDecorations.None;
         TransparencyLevelHint = new[] { WindowTransparencyLevel.Transparent };
         Background = Brushes.Transparent;
@@ -121,9 +123,11 @@ public partial class MainWindow : Window
         ApplyClickThrough();
         ApplyOpacity();
 
-        // 自動起動は、設定の意図と OS 側の実態を起動時にそろえる
-        if (PlatformIntegration.GetAutoStart() != _settings.AutoStart)
-            PlatformIntegration.SetAutoStart(_settings.AutoStart);
+        // 自動起動は、設定の意図と OS 側の実態（登録パスまで）を起動時にそろえる
+        if (_settings.AutoStart && !PlatformIntegration.AutoStartMatchesCurrent())
+            PlatformIntegration.SetAutoStart(true);
+        else if (!_settings.AutoStart && PlatformIntegration.GetAutoStart())
+            PlatformIntegration.SetAutoStart(false);
 
         Screens.Changed += (_, _) => RescueIfOffScreen();
         _ready = true;
@@ -355,11 +359,31 @@ public partial class MainWindow : Window
         RefreshMenuLabels();
     }
 
-    /// <summary>タスクトレイから：時計を最前面に出す。</summary>
+    /// <summary>トレイメニューから：重なり順を最前面に変えて出す（設定として保存する）。</summary>
     public void ShowFromTray()
     {
         SetLayer(LayerMode.Topmost);
         Activate();
+    }
+
+    /// <summary>トレイアイコンのクリック：設定は変えず、一時的に手前に出すだけ。</summary>
+    public void ActivateFromTray()
+    {
+        if (_desktopActive)
+        {
+            ShowFromTray();
+            return;
+        }
+        Topmost = true;
+        Activate();
+        // 次の見守りで元の重なり順に戻るよう、少し置いてから反映し直す
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+        timer.Tick += (_, _) =>
+        {
+            timer.Stop();
+            ApplyLayer();
+        };
+        timer.Start();
     }
 
     /// <summary>タスクトレイから：終了する。</summary>
@@ -410,22 +434,40 @@ public partial class MainWindow : Window
     /// </summary>
     private void ApplyBackground()
     {
+        // 自分の画像を使うときだけ読み込む。同じファイルなら読み直さない
+        // （透明度スライダー等のたびに大きな写真をデコードしないため）。
         Bitmap? custom = null;
-        var path = _settings.BackgroundImagePath;
+        var path = _settings.BackgroundSourceValue == BackgroundSource.Custom
+            ? _settings.BackgroundImagePath
+            : null;
+        string? key = null;
         if (path is not null && File.Exists(path))
         {
-            try
+            var info = new FileInfo(path);
+            key = $"{path}|{info.Length}|{info.LastWriteTimeUtc.Ticks}";
+            if (key == _customBackgroundKey && _customBackground is not null)
             {
-                custom = new Bitmap(path);
+                custom = _customBackground;
             }
-            catch
+            else
             {
-                custom = null; // 読めない画像なら標準に戻す（設定のパス自体は残す）
+                try
+                {
+                    custom = new Bitmap(path);
+                }
+                catch
+                {
+                    custom = null; // 読めない画像なら標準に戻す（設定のパス自体は残す）
+                    key = null;
+                }
             }
         }
 
         var old = _customBackground;
         _customBackground = custom;
+        _customBackgroundKey = key;
+        if (ReferenceEquals(old, custom))
+            old = null;
 
         // 背景（地）とキャラクターは独立：地は種類から、キャラクターは表示オン・オフから決まる
         switch (_settings.BackgroundSourceValue)
@@ -637,10 +679,12 @@ public partial class MainWindow : Window
         _customSoundItem = new MenuItem();
         _customSoundItem.Click += (_, _) => PickChimeSound();
         voiceMenu.Items.Add(_customSoundItem);
-        _clearCustomItem = new MenuItem { Header = "自分の音をやめる" };
+        _clearCustomItem = new MenuItem { Header = "自分の音をすべてやめる" };
         _clearCustomItem.Click += (_, _) =>
         {
             _settings.ChimeSoundPath = null;
+            _settings.ChimeSoundPathHour = null;
+            _settings.ChimeSoundPathHalf = null;
             SaveSettings();
             RefreshMenuLabels();
         };
@@ -724,7 +768,9 @@ public partial class MainWindow : Window
         _customSoundItem.Header = _settings.ChimeSoundPath is { } customPath
             ? $"✓ 自分の音：{Path.GetFileName(customPath)}"
             : "自分の音を選ぶ…（WAV）";
-        _clearCustomItem.IsVisible = _settings.ChimeSoundPath is not null;
+        _clearCustomItem.IsVisible = _settings.ChimeSoundPath is not null
+            || _settings.ChimeSoundPathHour is not null
+            || _settings.ChimeSoundPathHalf is not null;
         // 背景：いま有効な出どころに ✓ を付ける
         var bgKind = _settings.BackgroundSourceValue;
         _bgStandardItem.Header = (bgKind == BackgroundSource.Standard ? "✓ " : "") + "標準の背景";
@@ -806,6 +852,7 @@ public partial class MainWindow : Window
                 p.SetValue(_settings, p.GetValue(fresh));
         }
         ApplyAllFromSettings();
+        CenterWindow();
     }
 
     /// <summary>読み込んだ設定をいまの設定へ移して反映する（設定の読み込み用）。</summary>
@@ -864,5 +911,6 @@ public partial class MainWindow : Window
         _settings.Topmost = Topmost;
         _settings.DisplayMode = View.Mode.ToString();
         _store.Save(_settings);
+        _settingsWindow?.RefreshStates();
     }
 }

@@ -45,6 +45,8 @@ public partial class App : Application
         {
             var window = new MainWindow();
             desktop.MainWindow = window;
+            // 設定画面を開いたまま時計を終了しても、アプリが残らないようにする
+            desktop.ShutdownMode = ShutdownMode.OnMainWindowClose;
             SetupTray(window);
             if (Program.SmokeTest)
                 RunSmokeTest(window);
@@ -90,7 +92,7 @@ public partial class App : Application
                 ToolTipText = "MUSE Clock",
                 Menu = menu,
             };
-            tray.Clicked += (_, _) => window.ShowFromTray();
+            tray.Clicked += (_, _) => window.ActivateFromTray();
             TrayIcon.SetIcons(this, new TrayIcons { tray });
             window.TrayReady = true;
         }

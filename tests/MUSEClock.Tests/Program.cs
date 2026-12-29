@@ -434,6 +434,45 @@ string desktop = AutoStart.BuildLinuxDesktop("/home/test/MUSEClock.AppImage");
 Check("Linuxの.desktopにExecが入る",
     desktop.Contains("Exec=\"/home/test/MUSEClock.AppImage\"") && desktop.Contains("Type=Application"));
 
+Console.WriteLine("== v1.1.0：点検指摘の修正 ==");
+
+{
+    var numeric = new AppSettings { Layer = "999", DisplayMode = "-1", BackgroundKind = "42" };
+    numeric.Normalize();
+    Check("数字だけの不正な列挙値は既定に戻る",
+        numeric.LayerValue == LayerMode.Topmost
+        && numeric.Mode == DisplayMode.AnalogDigital
+        && numeric.BackgroundSourceValue == BackgroundSource.Standard,
+        $"{numeric.Layer}/{numeric.DisplayMode}/{numeric.BackgroundKind}");
+
+    Check("専用の音が消えていたら共通の音に戻る",
+        ChimeSounds.Resolve(new DateTime(2026, 12, 30, 10, 0, 0),
+            "common.wav", "gone.wav", null, path => path == "common.wav") == "common.wav");
+}
+
+string dir9 = Path.Combine(Path.GetTempPath(), "museclock-tests9-" + Guid.NewGuid().ToString("N"));
+try
+{
+    Directory.CreateDirectory(dir9);
+    string file9 = Path.Combine(dir9, "settings.json");
+    var store9 = new SettingsStore(file9);
+    store9.Save(new AppSettings { Size = 420 });
+    store9.Save(new AppSettings { Size = 240 });
+    Check("保存で1世代バックアップが残る", File.Exists(file9 + ".bak"));
+    File.WriteAllText(file9, "壊れたJSON");
+    Check("本体が壊れたらバックアップから復旧する", store9.Load().Size == 420);
+
+    File.WriteAllText(file9, "{\"Size\": 320, \"FutureField\": \"keep-me\"}");
+    var loaded9 = store9.Load();
+    store9.Save(loaded9);
+    Check("未知の将来フィールドが保存し直しても残る",
+        File.ReadAllText(file9).Contains("keep-me"));
+}
+finally
+{
+    try { Directory.Delete(dir9, recursive: true); } catch { }
+}
+
 Console.WriteLine();
 Console.WriteLine($"結果： {passed} 件合格 / {failed} 件失敗");
 return failed == 0 ? 0 : 1;

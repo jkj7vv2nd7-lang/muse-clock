@@ -37,20 +37,26 @@ public sealed class SettingsStore
     /// <summary>設定を読む。どんな失敗でも既定値を返し、例外は投げない。</summary>
     public AppSettings Load()
     {
-        try
+        // 本体が読めなければ、1世代前のバックアップから復旧を試みる
+        foreach (var candidate in new[] { _path, _path + ".bak" })
         {
-            if (!File.Exists(_path))
-                return new AppSettings();
-            string json = File.ReadAllText(_path);
-            var settings = JsonSerializer.Deserialize<AppSettings>(json, JsonOptions) ?? new AppSettings();
-            settings.Normalize();
-            return settings;
+            try
+            {
+                if (!File.Exists(candidate))
+                    continue;
+                var settings = JsonSerializer.Deserialize<AppSettings>(
+                    File.ReadAllText(candidate), JsonOptions);
+                if (settings is null)
+                    continue;
+                settings.Normalize();
+                return settings;
+            }
+            catch
+            {
+            }
         }
-        catch
-        {
-            // 壊れた設定ファイルでも初期設定で起動する（復旧処理）。
-            return new AppSettings();
-        }
+        // 壊れた設定ファイルでも初期設定で起動する（復旧処理）。
+        return new AppSettings();
     }
 
     /// <summary>指定したファイルへ設定を書き出す（別のPCへ移すとき用）。成功したら true。</summary>
@@ -103,6 +109,8 @@ public sealed class SettingsStore
                 Directory.CreateDirectory(dir);
             string tmp = _path + ".tmp";
             File.WriteAllText(tmp, JsonSerializer.Serialize(settings, JsonOptions));
+            if (File.Exists(_path))
+                File.Copy(_path, _path + ".bak", overwrite: true);
             File.Move(tmp, _path, overwrite: true);
         }
         catch

@@ -119,23 +119,27 @@ public sealed class AppSettings
     /// <summary>表示モードを enum で得る。不正な文字列なら併記モードに戻す。</summary>
     [JsonIgnore]
     public DisplayMode Mode =>
-        Enum.TryParse<DisplayMode>(DisplayMode, ignoreCase: true, out var m)
+        Enum.TryParse<DisplayMode>(DisplayMode, ignoreCase: true, out var m) && Enum.IsDefined(m)
             ? m
             : Core.DisplayMode.AnalogDigital;
 
     /// <summary>重なり順を enum で得る。Normalize 済みなら常に正しい値が返る。</summary>
     [JsonIgnore]
     public LayerMode LayerValue =>
-        Enum.TryParse<LayerMode>(Layer, ignoreCase: true, out var l)
+        Enum.TryParse<LayerMode>(Layer, ignoreCase: true, out var l) && Enum.IsDefined(l)
             ? l
             : LayerMode.Topmost;
 
     /// <summary>背景の種類を enum で得る。Normalize 済みなら常に正しい値が返る。</summary>
     [JsonIgnore]
     public BackgroundSource BackgroundSourceValue =>
-        Enum.TryParse<BackgroundSource>(BackgroundKind, ignoreCase: true, out var k)
+        Enum.TryParse<BackgroundSource>(BackgroundKind, ignoreCase: true, out var k) && Enum.IsDefined(k)
             ? k
             : BackgroundSource.Standard;
+
+    /// <summary>将来版で増えた未知の設定項目を、保存し直しても失わないための受け皿。</summary>
+    [JsonExtensionData]
+    public Dictionary<string, System.Text.Json.JsonElement>? ExtraFields { get; set; }
 
     /// <summary>値を安全な範囲に丸める。読み込み直後と保存直前に呼ぶ。</summary>
     public void Normalize()
@@ -143,14 +147,14 @@ public sealed class AppSettings
         if (double.IsNaN(Size) || double.IsInfinity(Size))
             Size = DefaultSize;
         Size = Math.Clamp(Size, MinSize, MaxSize);
-        if (!Enum.TryParse<DisplayMode>(DisplayMode, ignoreCase: true, out _))
+        if (!Enum.TryParse<DisplayMode>(DisplayMode, ignoreCase: true, out var mode) || !Enum.IsDefined(mode))
             DisplayMode = nameof(Core.DisplayMode.AnalogDigital);
         if (string.IsNullOrWhiteSpace(BackgroundImagePath))
             BackgroundImagePath = null;
         if (string.IsNullOrWhiteSpace(ChimeSoundPath))
             ChimeSoundPath = null;
         // 重なり順：未設定・不正なら旧形式の Topmost から決め、Topmost 側も同期する
-        if (!Enum.TryParse<LayerMode>(Layer, ignoreCase: true, out var layer))
+        if (!Enum.TryParse<LayerMode>(Layer, ignoreCase: true, out var layer) || !Enum.IsDefined(layer))
             layer = Topmost ? LayerMode.Topmost : LayerMode.Normal;
         Layer = layer.ToString();
         Topmost = layer == LayerMode.Topmost;
@@ -165,7 +169,7 @@ public sealed class AppSettings
         if (string.IsNullOrWhiteSpace(ChimeSoundPathHalf))
             ChimeSoundPathHalf = null;
         // 背景の種類：未設定・不正なら旧形式（画像パスの有無）から決める
-        if (!Enum.TryParse<BackgroundSource>(BackgroundKind, ignoreCase: true, out var kind))
+        if (!Enum.TryParse<BackgroundSource>(BackgroundKind, ignoreCase: true, out var kind) || !Enum.IsDefined(kind))
             kind = BackgroundImagePath is not null ? BackgroundSource.Custom : BackgroundSource.Standard;
         BackgroundKind = kind.ToString();
         if (!BackgroundPatterns.IsKnown(BackgroundPatternId))
