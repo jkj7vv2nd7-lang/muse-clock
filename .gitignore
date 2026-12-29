@@ -1,7 +1,4 @@
 bin/
 obj/
 publish/
-repo-stage/
-verify/
-feasibility-test/
 *.user

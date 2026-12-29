@@ -22,7 +22,11 @@ public sealed class SettingsStore
     /// <summary>設定ファイルのフルパス。</summary>
     public string FilePath => _path;
 
-    /// <summary>標準の保存場所：%APPDATA%\MUSEClock\settings.json</summary>
+    /// <summary>
+    /// 標準の保存場所：MUSEClock フォルダの中の settings.json。
+    /// Windows は %APPDATA%\MUSEClock、macOS は ~/Library/Application Support/MUSEClock、
+    /// Linux は ~/.config/MUSEClock（いずれも ApplicationData の下）。
+    /// </summary>
     public static string DefaultPath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
         "MUSEClock",
@@ -46,6 +50,45 @@ public sealed class SettingsStore
         {
             // 壊れた設定ファイルでも初期設定で起動する（復旧処理）。
             return new AppSettings();
+        }
+    }
+
+    /// <summary>指定したファイルへ設定を書き出す（別のPCへ移すとき用）。成功したら true。</summary>
+    public bool ExportTo(string path, AppSettings settings)
+    {
+        try
+        {
+            settings.Normalize();
+            File.WriteAllText(path, JsonSerializer.Serialize(settings, JsonOptions));
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// 指定したファイルから設定を読み込む。読めない・壊れているときは false で、
+    /// いまの設定には触れない。
+    /// </summary>
+    public static bool TryImportFrom(string path, out AppSettings? settings)
+    {
+        settings = null;
+        try
+        {
+            if (!File.Exists(path))
+                return false;
+            var loaded = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(path), JsonOptions);
+            if (loaded is null)
+                return false;
+            loaded.Normalize();
+            settings = loaded;
+            return true;
+        }
+        catch
+        {
+            return false;
         }
     }
 

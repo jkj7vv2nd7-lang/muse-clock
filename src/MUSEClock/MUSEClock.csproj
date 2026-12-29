@@ -8,8 +8,14 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyName>MUSEClock</AssemblyName>
     <RootNamespace>MUSEClock</RootNamespace>
-    <Version>0.2.0</Version>
+    <Version>1.1.0</Version>
+    <AssemblyVersion>1.1.0.0</AssemblyVersion>
+    <FileVersion>1.1.0.0</FileVersion>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' == '' or $(RuntimeIdentifier.StartsWith('win'))">
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
@@ -17,6 +23,23 @@
     <PackageReference Include="Avalonia.Desktop" Version="12.1.6" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.6" />
     <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.6" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\muse-face.png" />
+    <AvaloniaResource Include="Assets\muse-voice.wav" />
+    <AvaloniaResource Include="Assets\voice-high.wav" />
+    <AvaloniaResource Include="Assets\voice-soft.wav" />
+    <AvaloniaResource Include="Assets\voice-cheerful.wav" />
+    <AvaloniaResource Include="Assets\voice-double.wav" />
+    <AvaloniaResource Include="Assets\voice-bell.wav" />
+    <AvaloniaResource Include="Assets\voice-calm.wav" />
+    <AvaloniaResource Include="Assets\muse-girl.png" />
+    <AvaloniaResource Include="Assets\bg-cat.jpg" />
+    <AvaloniaResource Include="Assets\bg-flowers.jpg" />
+    <AvaloniaResource Include="Assets\bg-sky.jpg" />
+    <AvaloniaResource Include="Assets\bg-stars.jpg" />
+    <AvaloniaResource Include="Assets\bg-pastel.jpg" />
   </ItemGroup>
 
   <ItemGroup>

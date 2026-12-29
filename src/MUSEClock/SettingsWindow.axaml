@@ -1,0 +1,113 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:MUSEClock"
+        x:Class="MUSEClock.SettingsWindow"
+        Title="MUSE Clock の設定"
+        Width="480" Height="700"
+        MinWidth="420" MinHeight="480">
+    <DockPanel Margin="16">
+        <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+            <TextBlock Text="変更はその場で時計に反映され、自動で保存されます。"
+                       FontSize="12" Foreground="#7A6A4D" />
+            <Button x:Name="CloseButton" Content="閉じる" HorizontalAlignment="Right"
+                    Margin="0,8,0,0" Padding="18,6" />
+        </StackPanel>
+        <ScrollViewer>
+            <StackPanel Spacing="6" Margin="0,0,12,0">
+
+                <TextBlock Text="表示" FontSize="16" FontWeight="Bold" Margin="0,0,0,2" />
+                <TextBlock Text="表示モード" />
+                <ComboBox x:Name="ModeCombo" HorizontalAlignment="Stretch" />
+                <TextBlock Text="重なり順" Margin="0,6,0,0" />
+                <ComboBox x:Name="LayerCombo" HorizontalAlignment="Stretch" />
+                <TextBlock x:Name="LayerStatusText" FontSize="12" Foreground="#7A6A4D" />
+                <TextBlock Text="大きさ" Margin="0,6,0,0" />
+                <ComboBox x:Name="SizeCombo" HorizontalAlignment="Stretch" />
+                <TextBlock Text="位置" Margin="0,6,0,0" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button x:Name="CenterButton" Content="画面の中央に戻す" />
+                    <TextBlock x:Name="PositionText" VerticalAlignment="Center" FontSize="12" Foreground="#7A6A4D" />
+                </StackPanel>
+                <TextBlock Text="透明度" Margin="0,6,0,0" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Slider x:Name="OpacitySlider" Minimum="30" Maximum="100" Width="260" VerticalAlignment="Center" />
+                    <TextBlock x:Name="OpacityText" VerticalAlignment="Center" />
+                </StackPanel>
+                <CheckBox x:Name="ClickThroughCheck" Content="クリック透過（マウス操作を受け付けない）" />
+                <TextBlock x:Name="ClickThroughNote" Text="クリック透過を戻すときは、タスクトレイ（Macはメニューバー）のアイコンから操作してください。"
+                           FontSize="12" Foreground="#7A6A4D" TextWrapping="Wrap" />
+
+                <TextBlock Text="文字盤" FontSize="16" FontWeight="Bold" Margin="0,14,0,2" />
+                <CheckBox x:Name="CharacterCheck" Content="キャラクターを表示" />
+                <TextBlock Text="背景の種類（キャラクターの表示とは別に選べます）" Margin="0,4,0,0" />
+                <ComboBox x:Name="BgKindCombo" Width="300" />
+                <TextBlock x:Name="BgText" FontSize="12" Foreground="#7A6A4D" TextWrapping="Wrap" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button x:Name="BgPickButton" Content="自分の画像を選ぶ…" />
+                </StackPanel>
+
+                <TextBlock Text="時報と演出" FontSize="16" FontWeight="Bold" Margin="0,14,0,2" />
+                <CheckBox x:Name="RotationCheck" Content="時報で文字盤を回転させる" />
+                <CheckBox x:Name="SoundCheck" Content="時報で音を鳴らす" />
+                <TextBlock Text="時報の間隔" Margin="0,6,0,0" />
+                <ComboBox x:Name="ChimeIntervalCombo" Width="260" />
+
+                <TextBlock Text="時報の音" FontSize="16" FontWeight="Bold" Margin="0,14,0,2" />
+                <TextBlock Text="同梱の候補" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <ComboBox x:Name="VoiceCombo" Width="260" />
+                    <Button x:Name="VoicePlayButton" Content="聞く" />
+                </StackPanel>
+                <TextBlock Text="自分の音（WAV）が登録されているときは、そちらが優先されます。"
+                           FontSize="12" Foreground="#7A6A4D" TextWrapping="Wrap" />
+                <TextBlock Text="共通の音（自分の音）" Margin="0,6,0,0" />
+                <TextBlock x:Name="SoundCommonText" FontSize="12" Foreground="#7A6A4D" TextWrapping="Wrap" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button x:Name="SoundCommonPick" Content="選ぶ…" />
+                    <Button x:Name="SoundCommonReset" Content="標準に戻す" />
+                    <Button x:Name="SoundCommonPlay" Content="聞く" />
+                </StackPanel>
+                <TextBlock Text="正時（00分）専用の音" Margin="0,6,0,0" />
+                <TextBlock x:Name="SoundHourText" FontSize="12" Foreground="#7A6A4D" TextWrapping="Wrap" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button x:Name="SoundHourPick" Content="選ぶ…" />
+                    <Button x:Name="SoundHourReset" Content="標準に戻す" />
+                    <Button x:Name="SoundHourPlay" Content="聞く" />
+                </StackPanel>
+                <TextBlock Text="30分専用の音" Margin="0,6,0,0" />
+                <TextBlock x:Name="SoundHalfText" FontSize="12" Foreground="#7A6A4D" TextWrapping="Wrap" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button x:Name="SoundHalfPick" Content="選ぶ…" />
+                    <Button x:Name="SoundHalfReset" Content="標準に戻す" />
+                    <Button x:Name="SoundHalfPlay" Content="聞く" />
+                </StackPanel>
+
+                <TextBlock Text="時刻の読み上げ" FontSize="16" FontWeight="Bold" Margin="0,14,0,2" />
+                <CheckBox x:Name="SpeechCheck" Content="時報のときに時刻を読み上げる" />
+                <TextBlock Text="音量" Margin="0,4,0,0" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Slider x:Name="SpeechVolumeSlider" Minimum="0" Maximum="100" Width="260" VerticalAlignment="Center" />
+                    <TextBlock x:Name="SpeechVolumeText" VerticalAlignment="Center" />
+                    <Button x:Name="SpeechTestButton" Content="テスト" />
+                </StackPanel>
+
+                <TextBlock Text="その他" FontSize="16" FontWeight="Bold" Margin="0,14,0,2" />
+                <CheckBox x:Name="AutoStartCheck" Content="OS起動時に自動起動" />
+                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+                    <Button x:Name="OpenFolderButton" Content="設定フォルダを開く" />
+                    <Button x:Name="ResetAllButton" Content="初期設定に戻す" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+                    <Button x:Name="ExportButton" Content="設定を書き出す…" />
+                    <Button x:Name="ImportButton" Content="設定を読み込む…" />
+                </StackPanel>
+                <TextBlock x:Name="TransferText" FontSize="12" Foreground="#7A6A4D" TextWrapping="Wrap"
+                           Text="書き出した設定ファイルは、別のPCや別のOSのMUSE Clockで読み込めます。" />
+                <TextBlock x:Name="VersionText" FontSize="12" Foreground="#7A6A4D" Margin="0,10,0,0" />
+                <TextBlock Text="「初期設定に戻す」は、位置・大きさ・背景・音などの設定をすべて最初の状態に戻します。"
+                           FontSize="12" Foreground="#7A6A4D" TextWrapping="Wrap" />
+
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>
